@@ -6,12 +6,24 @@
 //! controller button icons; the translation puts each icon where it belongs in the sentence.
 //! Lines not in the book go to the translator as usual.
 
-use std::sync::RwLock;
+use std::sync::{OnceLock, RwLock};
 
 use crate::translate::Segments;
 
 /// Phrases from the game's layout update (any game, any language): (game, language, phrases).
 static EXTRA: RwLock<(String, String, Vec<(String, String)>)> = RwLock::new((String::new(), String::new(), Vec::new()));
+static GTA6_AR: OnceLock<Vec<(String, String)>> = OnceLock::new();
+
+/// The small, bundled starter pack: available immediately, even before the online layout sync.
+fn bundled(game: &str, lang: &str) -> Option<&'static [(String, String)]> {
+    if game != "gta6" || lang != "ar" {
+        return None;
+    }
+    Some(GTA6_AR.get_or_init(|| {
+        serde_json::from_str(include_str!("../phrases/games/gta6/ar.json"))
+            .expect("the bundled GTA VI Arabic phrase pack must be valid JSON")
+    }))
+}
 
 /// The phrases a layout update brings for this game and language (`"phrases": {"ar": {"Press {1} to …": "…"}}`).
 pub fn set_extra(game: &str, lang: &str, phrases: Vec<(String, String)>) {
@@ -20,6 +32,12 @@ pub fn set_extra(game: &str, lang: &str, phrases: Vec<(String, String)>) {
 
 /// The hand-written translation of a line for this game and language, if its layout update has one.
 pub fn find(game: &str, lang: &str, line: &str, icons: &[String]) -> Option<Segments> {
+    // Bundled translations work offline and before the first layout download.
+    if let Some(book) = bundled(game, lang) {
+        if let Some(found) = best(book.iter().map(|(e, a)| (e.as_str(), a.as_str())), line, icons) {
+            return Some(found);
+        }
+    }
     let extra = EXTRA.read().unwrap();
     if extra.0 != game || extra.1 != lang || extra.2.is_empty() {
         return None;
@@ -136,6 +154,20 @@ mod tests {
         assert!(look("Blame the pricks who called you out here!", &[]).is_none());
         assert!(look("Press to take cover", &[]).is_none()); // icon missing: don't invent one
         assert!(look("Press ⟦1⟧ to call Lamar.", &icons(1)).is_none());
+    }
+
+    #[test]
+    fn bundled_gta6_arabic_pack_is_available_before_sync() {
+        let plain = find("gta6", "ar", "Mission passed", &[]).unwrap();
+        assert_eq!(text(&plain), "تم اجتياز المهمة.");
+
+        let button = find("gta6", "ar", "Press ⟦1⟧ to continue", &icons(1)).unwrap();
+        assert_eq!(text(&button), "اضغط 🎮 للمتابعة.");
+
+        // A small OCR error should still resolve, but another game/language must not use this pack.
+        assert!(find("gta6", "ar", "Mission passef", &[]).is_some());
+        assert!(find("gta6", "fr", "Mission passed", &[]).is_none());
+        assert!(find("rdr2", "ar", "Mission passed", &[]).is_none());
     }
 
     #[test]
