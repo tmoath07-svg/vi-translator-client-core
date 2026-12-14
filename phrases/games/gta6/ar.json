@@ -1,0 +1,22 @@
+{
+  "Get in the vehicle.": "اركب المركبة.",
+  "Exit the vehicle.": "اخرج من المركبة.",
+  "Follow the target.": "اتبع الهدف.",
+  "Go to the destination.": "توجّه إلى الوجهة.",
+  "Open the map.": "افتح الخريطة.",
+  "Switch character.": "بدّل الشخصية.",
+  "Call a taxi.": "اتصل بسيارة أجرة.",
+  "Take cover.": "احتمِ.",
+  "Reload.": "أعد التلقيم.",
+  "Mission passed.": "تم اجتياز المهمة.",
+  "Mission failed.": "فشلت المهمة.",
+  "Objective updated.": "تم تحديث الهدف.",
+  "New mission.": "مهمة جديدة.",
+  "Waypoint set.": "تم تحديد نقطة الطريق.",
+  "Vehicle damaged.": "المركبة متضررة.",
+  "Press {1} to continue.": "اضغط {1} للمتابعة.",
+  "Hold {1} to skip.": "اضغط مطولًا على {1} للتخطي.",
+  "Press {1} to interact.": "اضغط {1} للتفاعل.",
+  "Press {1} to enter.": "اضغط {1} للدخول.",
+  "Press {1} to exit.": "اضغط {1} للخروج."
+}
